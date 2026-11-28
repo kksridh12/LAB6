@@ -20,8 +20,8 @@ SV_SRCS := \
 	../../PART1/sim/common/apb_common_pkg.sv \
 	../../PART1/sim/common/apb_if.sv \
 	../../PART1/sim/master/apb_master_pkg.sv \
-	../../PART1/sim/apb_test.svh \
 	../../PART1/sim/apb_env.svh \
+	../../PART1/sim/apb_test.svh \
         ../../PART1/sim/testbench.sv
 
 .PHONY: all compile_and_sim compile compile_verdi sim verdi waves gui clean
@@ -31,20 +31,20 @@ all: compile_and_sim
 # Compile and run the UVM testbench
 compile_and_sim:
 	$(VCS) -R -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
-		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
+		-top testbench +incdir+. +incdir+../../PART1/sim/common +incdir+../../PART1/sim/master $(SV_SRCS) \
 		-debug_access+all -kdb -lca +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) \
 		+ntb_random_seed=$(SEED) -l sim_$(SEED).log 2>&1 | tee compile_and_sim.log
 
 # Compile without running
 compile:
 	$(VCS) -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
-		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
+		-top testbench +incdir+. +incdir+../../PART1/sim/common +incdir+../../PART1/sim/master $(SV_SRCS) \
 		-debug_access+all -lca -l comp.log 2>&1 | tee compile.log
 
 # Compile with the database needed by Verdi
 compile_verdi:
 	$(VCS) -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
-		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
+		-top testbench +incdir+. +incdir+../../PART1/sim +incdir+../../PART1/sim/common +incdir+../../PART1/sim/master $(SV_SRCS) \
 		-debug_access+all -kdb -lca -l compile_verdi.log
 
 # Run the compiled simulation

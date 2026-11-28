@@ -6,25 +6,28 @@ module processing_element_checker (
    input logic [`DWIDTH-1:0] in_a,
    input logic [`DWIDTH-1:0] in_b,
 
-   output logic [`DWIDTH-1:0] out_a,
-   output logic [`DWIDTH-1:0] out_b,
-   output logic [`DWIDTH-1:0] out_c
+   input logic [`DWIDTH-1:0] out_a,
+   input logic [`DWIDTH-1:0] out_b,
+   input logic [`DWIDTH-1:0] out_c
 );
 
    property inout_check (in,out);
-      @(posedge clk) disable_iff (reset)
-      (1) |-> in ##1 out;
+      @(posedge clk) disable iff (reset)
+      (1) |-> out==$past(in);
    endproperty
 
    property out_check (ina,inb,outc);
-      @(posedge clk) disable_iff (reset)
-      $changed(ina) || $changed(inb) |-> ##2 $changed(outc);
+      @(posedge clk) disable iff (reset)
+      (!$past(reset,1) && !$past(reset,2) && !$past(reset,3)) |-> outc == `DWIDTH'($past(outc) + $past(ina,3)*$past(inb,3));
    endproperty
 
    CHECK_OUT_A: assert property (inout_check(in_a,out_a)) else $error("OUT_A did not update one cycle after in_a is updated");
    CHECK_OUT_B: assert property (inout_check(in_b,out_b)) else $error("OUT_B did not update one cycle after in_b is updated");
    CHECK_OUT_C: assert property (out_check(in_a,in_b,out_c)) else $error("OUT_C did not update two cycle after in_a and in_b are updated");
-   
+  CHECK_NO_X: assert property (
+      @(posedge clk) disable iff (reset)
+      !$isunknown({in_a, in_b}))
+   else $error("%m: X/Z on PE inputs, RAMs are not initialized");
 endmodule
 
 bind processing_element processing_element_checker pe_inst (
