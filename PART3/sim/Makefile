@@ -2,6 +2,7 @@ VCS ?= $(VCS_HOME)/bin/vcs
 VERDI ?= $(VERDI_HOME)/bin/verdi
 SEED ?= 1
 UVM_VERBOSITY ?= UVM_HIGH
+ASSERT_OPTS = -assert summary -assert report=assert.report
 
 # Enable UVM debug traces when verbosity is UVM_HIGH
 ifeq ($(UVM_VERBOSITY),UVM_HIGH)
@@ -17,6 +18,7 @@ SV_SRCS := \
 	../../ram.sv \
 	../../apb_slave.sv \
 	pe_checker.sv \
+	top_checker.sv \
 	../../PART1/sim/common/apb_common_pkg.sv \
 	../../PART1/sim/common/apb_if.sv \
 	../../PART1/sim/master/apb_master_pkg.sv \
@@ -32,7 +34,7 @@ all: compile_and_sim
 compile_and_sim:
 	$(VCS) -R -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
 		-top testbench +incdir+. +incdir+../../PART1/sim/common +incdir+../../PART1/sim/master $(SV_SRCS) \
-		-debug_access+all -kdb -lca +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) \
+		-debug_access+all -kdb -lca +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) $(ASSERT_OPTS) \
 		+ntb_random_seed=$(SEED) -l sim_$(SEED).log 2>&1 | tee compile_and_sim.log
 
 # Compile without running
@@ -44,13 +46,15 @@ compile:
 # Compile with the database needed by Verdi
 compile_verdi:
 	$(VCS) -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
-		-top testbench +incdir+. +incdir+../../PART1/sim +incdir+../../PART1/sim/common +incdir+../../PART1/sim/master $(SV_SRCS) \
+		-top testbench +incdir+. +incdir+../../PART1/sim +incdir+../../PART1/sim/common +incdir+../../PART1/sim/master $(SV_SRCS) -assert enable_diag \
 		-debug_access+all -kdb -lca -l compile_verdi.log
 
 # Run the compiled simulation
 sim:
-	./simv +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) +ntb_random_seed=$(SEED) -l sim_$(SEED).log
+	./simv +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) $(ASSERT_OPTS) +ntb_random_seed=$(SEED) -l sim_$(SEED).log
 
+sim_bug:
+	./simv +INJECT_BUG +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) $(ASSERT_OPTS) +ntb_random_seed=$(SEED) -l sim_bug_$(SEED).log
 # Launch Verdi, optionally loading the generated waveform database
 verdi:
 	$(VERDI) -dbdir ./simv.daidir -nologo

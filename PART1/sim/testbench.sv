@@ -87,6 +87,10 @@ module testbench;
            $fsdbDumpvars(0, "+mda");
         end
 
+	initial begin
+	    if ($test$plusargs("INJECT_BUG"))  force dut.u_matmul_8x8.c_data_available_left = 0;
+	end
+
 // --------------------------------------------------------
 // RAM initialization
 // --------------------------------------------------------
