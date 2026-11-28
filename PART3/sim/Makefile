@@ -2,7 +2,7 @@ VCS ?= $(VCS_HOME)/bin/vcs
 VERDI ?= $(VERDI_HOME)/bin/verdi
 SEED ?= 1
 UVM_VERBOSITY ?= UVM_HIGH
-ASSERT_OPTS = -assert summary -assert report=assert.report
+ASSERT_OPTS = -assert summary 
 
 # Enable UVM debug traces when verbosity is UVM_HIGH
 ifeq ($(UVM_VERBOSITY),UVM_HIGH)

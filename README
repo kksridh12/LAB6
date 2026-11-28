@@ -1,7 +1,10 @@
 
 
 # Part 1 
-
+cd PART1/sim
+make compile_verdi
+make sim
+make waves
 
 
 
@@ -12,5 +15,12 @@
 
 # Part3 
 
+cd PART3/sim
+make compile_verdi
 
+# normal checker and sim run 
+make sim
+
+# inject bug and run sim
+make sim_bug
 
