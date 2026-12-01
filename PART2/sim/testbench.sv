@@ -91,4 +91,16 @@ module testbench;
             debug_count++;
         end
     end
+
+    always @(negedge pclk) begin
+        if (presetn) begin
+            if (c_mem_if.write_enable0)
+                $display("C_DEBUG t=%0t bank0 addr=%0d data=%h",
+                        $time, c_mem_if.addr0, c_mem_if.wdata0);
+
+            if (c_mem_if.write_enable1)
+                $display("C_DEBUG t=%0t bank1 addr=%0d data=%h",
+                        $time, c_mem_if.addr1, c_mem_if.wdata1);
+        end
+    end
 endmodule
