@@ -3,7 +3,7 @@
 import uvm_pkg::*;
 `include "uvm_macros.svh"
 import apb_master_pkg::*;
-`include "apb_test.svh"
+`include "part2_test.svh"
 
 module testbench;
     logic pclk = 0;
@@ -62,8 +62,7 @@ module testbench;
         uvm_config_db#(virtual mem_if)::set(null, "*", "c_mem_vif", c_mem_if);
         uvm_top.enable_print_topology = 1;
         if ($test$plusargs("UVM_CONFIG_DB_TRACE")) uvm_config_db_options::turn_on_tracing();
-        if ($test$plusargs("UVM_PHASE_TRACE")) uvm_phase::m_phase_trace = 1;
-        run_test("apb_test");
+        run_test("part2_test");
     end
 
     initial begin
