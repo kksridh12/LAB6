@@ -3,6 +3,7 @@
 import uvm_pkg::*;
 `include "uvm_macros.svh"
 import apb_master_pkg::*;
+import mem_pkg::*;
 `include "../../PART1/sim/apb_test.svh"
 `include "part2_env.svh"
 `include "part2_test.svh"
