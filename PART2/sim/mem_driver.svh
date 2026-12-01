@@ -44,8 +44,11 @@ class mem_driver extends uvm_driver #(mem_seq_item);
         forever begin
             // The original ram.sv samples both address ports at each posedge.
             @(posedge vif.clk);
-            if (vif.reset || !(mode == READ ? vif.read_enable :
-                                     (vif.write_enable0 || vif.write_enable1)))
+            if (vif.reset)
+                continue;
+
+            if (mode == WRITE &&
+                !(vif.write_enable0 || vif.write_enable1))
                 continue;
 
             seq_item_port.get_next_item(tr);
