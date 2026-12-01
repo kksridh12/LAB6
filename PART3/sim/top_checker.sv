@@ -15,7 +15,7 @@ module matmul_8x8_checker (
    localparam int C_AVAIL_LAT = 27;   // start -> first C write
    localparam int DONE_LAT    = 39;   // start -> done pulse
 
-   // 1. Assignment example: c_data_available rises exactly N cycles after start
+   // 1. c_data_available rises exactly N cycles after start
    A_C_AVAIL_LATENCY: assert property (@(posedge clk) disable iff (reset)
       $rose(start_mat_mul) |->
          !c_data_available_left [*C_AVAIL_LAT] ##1 c_data_available_left)
@@ -45,7 +45,7 @@ module matmul_8x8_checker (
       (c_data_available_left == c_data_available_right) &&
       (!c_data_available_left || c_addr_left == c_addr_right));
 
-   // 5. A fetch starts at the programmed base address
+   // 4. A fetch starts at the programmed base address
    A_A_BASE_ADDR: assert property (@(posedge clk) disable iff (reset)
       $rose(start_mat_mul) |-> ##1 (a_addr_top == address_mat_a))
       else $error("%m: first A address != address_mat_a");
