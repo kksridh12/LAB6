@@ -9,8 +9,9 @@ make surfer
 
 # Part 2 
 
-
-
+cd PART2/sim
+make compile_verdi
+make sim
 
 # Part3 
 
