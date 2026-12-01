@@ -63,10 +63,13 @@ module matrix_multiplication_8x8_apb (
     logic [`ADDR_STRIDE_WIDTH-1:0] address_stride_b;
     logic [`ADDR_STRIDE_WIDTH-1:0] address_stride_c;
 
-    assign a_read_enable = u_matmul_8x8.block_00.a_mem_access |
-                           u_matmul_8x8.block_01.a_mem_access;
-    assign b_read_enable = u_matmul_8x8.block_00.b_mem_access |
-                           u_matmul_8x8.block_10.b_mem_access;
+    assign a_read_enable =
+        u_matmul_8x8.block_00.u_systolic_data_setup.a_mem_access |
+        u_matmul_8x8.block_01.u_systolic_data_setup.a_mem_access;
+
+    assign b_read_enable =
+        u_matmul_8x8.block_00.u_systolic_data_setup.b_mem_access |
+        u_matmul_8x8.block_10.u_systolic_data_setup.b_mem_access;
 
     assign reset = ~PRESETn;
 
