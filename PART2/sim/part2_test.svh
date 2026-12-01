@@ -71,9 +71,33 @@ class part2_test extends uvm_test;
             env.b_agent.driver.mem1[k] = b1_word;
         end
         `uvm_info("MATRIX_INPUT", "Generated independently randomized 8x8 A/B matrices and calculated expected C=A*B", UVM_LOW)
+
+        $display("\n========== MATRIX A ==========");
+        for (int r = 0; r < 8; r++) begin
+            $write("A[%0d]: ", r);
+            for (int c = 0; c < 8; c++)
+                $write("%3d ", matrix_a[r][c]);
+            $write("\n");
+        end
+
+        $display("\n========== MATRIX B ==========");
+        for (int r = 0; r < 8; r++) begin
+            $write("B[%0d]: ", r);
+            for (int c = 0; c < 8; c++)
+                $write("%3d ", matrix_b[r][c]);
+            $write("\n");
+        end
+
+        $display("\n========== EXPECTED C = A x B ==========");
+        for (int r = 0; r < 8; r++) begin
+            $write("C[%0d]: ", r);
+            for (int c = 0; c < 8; c++)
+                $write("%3d ", matrix_c[r][c]);
+            $write("\n");
+        end
     endfunction
 
-    // Compute the expected C matrix value for a given bank and address. The matrices are 8x8, and each element is a 4-bit value. The expected C matrix value is computed as the dot product of the A and B matrices.
+    // Return the expected 32-bit word from the independently computed C matrix.
     function automatic bit [31:0] expected_c_word(int bank, int addr);
         bit [31:0] word;
         int row_base;
@@ -114,6 +138,12 @@ class part2_test extends uvm_test;
         for (int addr = 2; addr < 10; addr++) begin
             expected0 = expected_c_word(0, addr);
             expected1 = expected_c_word(1, addr);
+            $display("C bank0[%0d]: actual=%08h expected=%08h", addr,
+                     env.c_agent.driver.mem0.exists(addr) ? env.c_agent.driver.mem0[addr] : 32'hxxxxxxxx,
+                     expected0);
+            $display("C bank1[%0d]: actual=%08h expected=%08h", addr,
+                     env.c_agent.driver.mem1.exists(addr) ? env.c_agent.driver.mem1[addr] : 32'hxxxxxxxx,
+                     expected1);
             if (!env.c_agent.driver.mem0.exists(addr))
                 `uvm_error("C_MISSING", $sformatf("C bank0[%0d] was not written", addr))
             else begin
