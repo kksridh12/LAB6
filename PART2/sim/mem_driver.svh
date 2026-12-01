@@ -42,42 +42,38 @@ class mem_driver extends uvm_driver #(mem_seq_item);
 
     task get_and_drive();
         forever begin
-            // The original ram.sv samples both address ports at each posedge.
-            @(posedge vif.clk);
-            if (vif.reset)
-                continue;
-
-            if (mode == WRITE &&
-                !(vif.write_enable0 || vif.write_enable1))
-                continue;
-
+            // Ensure a slave sequence item is ready BEFORE the sampling edge.
             seq_item_port.get_next_item(tr);
-            tr.addr0 = vif.addr0;
-            tr.addr1 = vif.addr1;
-            tr.dir = mode;
+            @(posedge vif.clk);
 
-            if (mode == WRITE) begin
-                if (vif.write_enable0) begin
-                    mem0[int'(vif.addr0)] = vif.wdata0;
-                    tr.data0 = vif.wdata0;
+            if (!vif.reset) begin
+                tr.addr0 = vif.addr0;
+                tr.addr1 = vif.addr1;
+                tr.dir = mode;
+
+                if (mode == WRITE) begin
+                    if (vif.write_enable0) begin
+                        mem0[int'(tr.addr0)] = vif.wdata0;
+                        tr.data0 = vif.wdata0;
+                    end
+                    if (vif.write_enable1) begin
+                        mem1[int'(tr.addr1)] = vif.wdata1;
+                        tr.data1 = vif.wdata1;
+                    end
                 end
-                if (vif.write_enable1) begin
-                    mem1[int'(vif.addr1)] = vif.wdata1;
-                    tr.data1 = vif.wdata1;
+                else begin
+                    tr.data0 = mem0.exists(int'(tr.addr0)) ? mem0[int'(tr.addr0)] : '0;
+                    tr.data1 = mem1.exists(int'(tr.addr1)) ? mem1[int'(tr.addr1)] : '0;
+                    // Original ram.sv registers both read outputs every posedge.
+                    vif.rdata0 <= tr.data0;
+                    vif.rdata1 <= tr.data1;
                 end
-            end
-            else begin
-                // Match the synchronous one-cycle RAM read behavior.
-                // A and B use separate logical banks in the interface.
-                tr.data0 = mem0.exists(int'(vif.addr0)) ? mem0[int'(vif.addr0)] : '0;
-                tr.data1 = mem1.exists(int'(vif.addr1)) ? mem1[int'(vif.addr1)] : '0;
-                vif.rdata0 <= tr.data0;
-                vif.rdata1 <= tr.data1;
             end
 
             seq_item_port.item_done();
         end
     endtask
+
 endclass
 
 `endif
