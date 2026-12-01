@@ -85,7 +85,7 @@ task apb_master_driver::get_and_drive();
 		vif.master.PENABLE <= '0;		
 		
 		if (m_apb_master_seq_item.apb_tr == apb_master_seq_item::WRITE) begin
-		  uvm_report_info("APB_MASTER_DRIVER ", $psprintf(" %s",m_apb_master_seq_item.convert2string_for_drv()));
+		  uvm_report_info("APB_MASTER_DRIVER ", $psprintf(" %s",m_apb_master_seq_item.convert2string_for_drv(1)));
                 end else begin
 		  uvm_report_info("APB_MASTER_DRIVER ", $psprintf(" %s",m_apb_master_seq_item.convert2string_for_drv(0)));
 		end

@@ -76,15 +76,22 @@ module testbench;
 		load_matrices(32'h1, 32'h2);
 		uvm_config_db#(virtual apb_if)::set( null, "", "apb_vif", apb_if);
 		uvm_top.enable_print_topology = 1; // Use this to debug uvm build phase and make sure all verification components are built correctly.
+		if ($test$plusargs("UVM_CONFIG_DB_TRACE")) uvm_config_db_options::turn_on_tracing();
+                if ($test$plusargs("UVM_PHASE_TRACE"))     uvm_phase::m_phase_trace = 1;
 		run_test("apb_test");
 	end
 	// --------------------------------------------------------------------------
         // Waveform dump for Verdi
         // --------------------------------------------------------------------------
-        initial begin
-           $fsdbDumpfile("novas.fsdb");
-           $fsdbDumpvars(0, testbench);
-           $fsdbDumpvars(0, "+mda");
+	initial begin
+           `ifdef VERILATOR
+              $dumpfile("waves.vcd");
+              $dumpvars(0, testbench);
+           `else
+              $fsdbDumpfile("novas.fsdb");
+              $fsdbDumpvars(0, testbench);
+              $fsdbDumpvars(0, "+mda");
+           `endif
         end
 
 	initial begin

@@ -60,9 +60,10 @@ compile_verdi:
 
 # Compile and run the testbench with Verilator's binary backend.
 verilator:
-	${VERILATOR} -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC --assert --coverage --sv -j 4 +incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. \
-	${UVM_PKG} ${TB_TOP}.sv --top-module ${TB_TOP} --binary --trace
-	./obj_dir/V${TB_TOP} +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY)
+	${VERILATOR} -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC --assert --coverage --sv -j 4 \
+	+incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. +incdir+common +incdir+master \
+	${UVM_PKG} $(SV_SRCS) --top-module ${TB_TOP} --binary --trace
+	./obj_dir/V${TB_TOP} +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) +verilator+seed+$(SEED) 2>&1 | tee verilator_sim_$(SEED).log
 
 verilator_cov:
 	verilator_coverage --report summary coverage.dat
