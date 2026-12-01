@@ -75,7 +75,7 @@ task apb_test::run_phase( uvm_phase phase );
 	super.run_phase(phase);
 	
 	master_seq = apb_master_seq::type_id::create("master_seq");
-		
+	if ($test$plusargs("UVM_OBJECTION_TRACE")) phase.get_objection().trace_mode(1);	
 	phase.raise_objection( this, "Starting apb_test run phase" );
 	
 	repeat(1) begin

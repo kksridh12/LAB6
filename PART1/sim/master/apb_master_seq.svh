@@ -59,6 +59,9 @@ task apb_master_seq::body();
 	   m_apb_master_seq_item.data   = 0;
 	   m_apb_master_seq_item.delay  = $urandom_range(1, 2); // same range as c_delay
 	   finish_item(m_apb_master_seq_item);
+	   `uvm_info(get_type_name(), $sformatf("%s addr=0x%0h data=0x%0h",
+                               m_apb_master_seq_item.apb_tr.name(), m_apb_master_seq_item.addr,
+                               m_apb_master_seq_item.data), UVM_HIGH)
            m_apb_master_seq_item.print();
         end
 	// initialize stribe bits
@@ -71,6 +74,9 @@ task apb_master_seq::body();
 	   m_apb_master_seq_item.data   = 1;
 	   m_apb_master_seq_item.delay  = $urandom_range(1, 2); // same range as c_delay
 	   finish_item(m_apb_master_seq_item);
+	   `uvm_info(get_type_name(), $sformatf("%s addr=0x%0h data=0x%0h",
+                               m_apb_master_seq_item.apb_tr.name(), m_apb_master_seq_item.addr,
+                               m_apb_master_seq_item.data), UVM_HIGH)
 	   m_apb_master_seq_item.print();
 	end
 	// read back the stride bits
@@ -82,6 +88,9 @@ task apb_master_seq::body();
 	   m_apb_master_seq_item.addr   = next_addr;
 	   m_apb_master_seq_item.delay  = $urandom_range(1, 2); // same range as c_delay
 	   finish_item(m_apb_master_seq_item);
+	   `uvm_info(get_type_name(), $sformatf("%s addr=0x%0h data=0x%0h",
+                               m_apb_master_seq_item.apb_tr.name(), m_apb_master_seq_item.addr,
+                               m_apb_master_seq_item.data), UVM_HIGH)
 	   m_apb_master_seq_item.print();
 	end
 	// read the busy and done bit and make sure it is 0
@@ -91,6 +100,9 @@ task apb_master_seq::body();
 	m_apb_master_seq_item.addr   = 'h0;
 	m_apb_master_seq_item.delay  = $urandom_range(1, 2); // same range as c_delay
 	finish_item(m_apb_master_seq_item);
+	`uvm_info(get_type_name(), $sformatf("%s addr=0x%0h data=0x%0h",
+                            m_apb_master_seq_item.apb_tr.name(), m_apb_master_seq_item.addr,
+                            m_apb_master_seq_item.data), UVM_HIGH)
         m_apb_master_seq_item.print();
 	m_apb_master_seq_item = apb_master_seq_item::type_id::create("m_apb_master_seq_item");
 	start_item(m_apb_master_seq_item);
@@ -98,6 +110,9 @@ task apb_master_seq::body();
 	m_apb_master_seq_item.addr   = 'h2;
 	m_apb_master_seq_item.delay  = $urandom_range(1, 2); // same range as c_delay
 	finish_item(m_apb_master_seq_item);	
+	`uvm_info(get_type_name(), $sformatf("%s addr=0x%0h data=0x%0h",
+                            m_apb_master_seq_item.apb_tr.name(), m_apb_master_seq_item.addr,
+                            m_apb_master_seq_item.data), UVM_HIGH)
         m_apb_master_seq_item.print();
 
         // Write start bit
@@ -108,6 +123,9 @@ task apb_master_seq::body();
 	m_apb_master_seq_item.data   = 16'h0001;
 	m_apb_master_seq_item.delay  = $urandom_range(1, 2); // same range as c_delay
 	finish_item(m_apb_master_seq_item);
+	`uvm_info(get_type_name(), $sformatf("%s addr=0x%0h data=0x%0h",
+                            m_apb_master_seq_item.apb_tr.name(), m_apb_master_seq_item.addr,
+                            m_apb_master_seq_item.data), UVM_HIGH)
 	m_apb_master_seq_item.print();
  
 	while(!done.is_on()) begin
@@ -117,6 +135,9 @@ task apb_master_seq::body();
 	   m_apb_master_seq_item.addr   = 'h2;
 	   m_apb_master_seq_item.delay  = $urandom_range(1, 2); // same range as c_delay
 	   finish_item(m_apb_master_seq_item);
+	   `uvm_info(get_type_name(), $sformatf("%s addr=0x%0h data=0x%0h",
+                               m_apb_master_seq_item.apb_tr.name(), m_apb_master_seq_item.addr,
+                               m_apb_master_seq_item.data), UVM_HIGH)
 	   m_apb_master_seq_item.print();
  	end
 	done.reset();
