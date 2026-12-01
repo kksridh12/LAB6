@@ -34,28 +34,28 @@ SV_SRCS := \
 	apb_env.svh \
         testbench.sv
 
-.PHONY: all compile_and_sim compile compile_verdi sim verdi waves gui clean
+.PHONY: all compile_and_sim compile compile_verdi verilator surfer sim verdi waves gui clean
 
-all: compile_and_sim
+all: verilator surfer 
 
 # Compile and run the UVM testbench
-compile_and_sim:
-	$(VCS) -R -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
-		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
-		-debug_access+all -kdb -lca +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) \
-		+ntb_random_seed=$(SEED) -l sim_$(SEED).log 2>&1 | tee compile_and_sim.log
+#compile_and_sim:
+#	$(VCS) -R -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
+#		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
+#		-debug_access+all -kdb -lca +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) \
+#		+ntb_random_seed=$(SEED) -l sim_$(SEED).log 2>&1 | tee compile_and_sim.log
 
 # Compile without running
-compile:
-	$(VCS) -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
-		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
-		-debug_access+all -lca -l comp.log 2>&1 | tee compile.log
+#compile:
+#	$(VCS) -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
+#		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
+#		-debug_access+all -lca -l comp.log 2>&1 | tee compile.log
 
 # Compile with the database needed by Verdi
-compile_verdi:
-	$(VCS) -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
-		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
-		-debug_access+all -kdb -lca -l compile_verdi.log
+#compile_verdi:
+#	$(VCS) -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm \
+#		-top testbench +incdir+. +incdir+common +incdir+master $(SV_SRCS) \
+#		-debug_access+all -kdb -lca -l compile_verdi.log
 
 
 # Compile and run the testbench with Verilator's binary backend.
@@ -69,18 +69,18 @@ verilator_cov:
 	verilator_coverage --report summary coverage.dat
 
 # Run the compiled simulation
-sim:
-	./simv +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) +ntb_random_seed=$(SEED) -l sim_$(SEED).log
+#sim:
+#	./simv +UVM_VERBOSITY=$(UVM_VERBOSITY) $(UVM_DEBUG) +ntb_random_seed=$(SEED) -l sim_$(SEED).log
 
 # Launch Verdi, optionally loading the generated waveform database
-verdi:
-	$(VERDI) -dbdir ./simv.daidir -nologo
+#verdi:
+#	$(VERDI) -dbdir ./simv.daidir -nologo
 
-waves:
-	$(VERDI) -dbdir ./simv.daidir -ssf novas.fsdb -nologo
+#waves:
+#	$(VERDI) -dbdir ./simv.daidir -ssf novas.fsdb -nologo
 
-gui:
-	./simv +UVM_VERBOSITY=$(UVM_VERBOSITY) +ntb_random_seed=$(SEED) -gui=verdi
+#gui:
+#	./simv +UVM_VERBOSITY=$(UVM_VERBOSITY) +ntb_random_seed=$(SEED) -gui=verdi
 
 # Run a standalone RTL smoke test; Icarus does not support UVM.
 iverilog:
@@ -97,6 +97,6 @@ surfer:
 
 clean:
 	rm -rf *.log *.h csrc simv simv.daidir *.vdb *.fsdb ucli.key DVEFiles \
-		verdiLog novas.* memfile.dat dmemfile.dat
+		verdiLog novas.* memfile.dat dmemfile.dat obj_dir coverage.dat cov_annot waves.vcd
 
 

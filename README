@@ -2,9 +2,8 @@
 
 # Part 1 
 cd PART1/sim
-make compile_verdi
-make sim
-make waves
+make verilator
+make surfer
 
 
 
@@ -16,11 +15,13 @@ make waves
 # Part3 
 
 cd PART3/sim
-make compile_verdi
 
 # normal checker and sim run 
-make sim
+make verilator
+make verilator_cov
 
 # inject bug and run sim
-make sim_bug
+make verilator_bug
+make verilator_cov
+
 
