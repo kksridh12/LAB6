@@ -103,4 +103,19 @@ module testbench;
                         $time, c_mem_if.addr1, c_mem_if.wdata1);
         end
     end
+
+    always @(negedge pclk) begin
+        if ($time >= 960 && $time <= 1200) begin
+            $display(
+                "VALID_DEBUG t=%0t Acount=%0d Bcount=%0d Avalid=%b Bvalid=%b Adata=%h Bdata=%h",
+                $time,
+                dut.u_matmul_8x8.block_00.u_systolic_data_setup.a_mem_access_counter,
+                dut.u_matmul_8x8.block_00.u_systolic_data_setup.b_mem_access_counter,
+                dut.u_matmul_8x8.block_00.u_systolic_data_setup.a_data_valid,
+                dut.u_matmul_8x8.block_00.u_systolic_data_setup.b_data_valid,
+                a_mem_if.rdata0,
+                b_mem_if.rdata0
+            );
+        end
+    end
 endmodule
