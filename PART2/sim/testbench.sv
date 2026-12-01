@@ -118,4 +118,19 @@ module testbench;
             );
         end
     end
+    
+    always @(negedge pclk) begin
+        if ($time >= 1100 && $time <= 1180) begin
+            $display(
+                "ALIGN_DEBUG t=%0t count=%0d valid=%b Aaddr=%0d Baddr=%0d Adata=%h Bdata=%h",
+                $time,
+                dut.u_matmul_8x8.block_00.u_systolic_data_setup.a_mem_access_counter,
+                dut.u_matmul_8x8.block_00.u_systolic_data_setup.a_data_valid,
+                a_mem_if.addr0,
+                b_mem_if.addr0,
+                a_mem_if.rdata0,
+                b_mem_if.rdata0
+            );
+        end
+    end
 endmodule
