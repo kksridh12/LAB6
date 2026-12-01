@@ -73,4 +73,22 @@ module testbench;
         $fsdbDumpvars(0, testbench);
         $fsdbDumpvars(0, "+mda");
     end
+
+    int debug_count = 0;
+
+    always @(negedge pclk) begin
+        if (presetn &&
+            (a_mem_if.read_enable || b_mem_if.read_enable) &&
+            debug_count < 20) begin
+
+            $display("MEM_DEBUG t=%0t Aaddr=%0d,%0d Adata=%h,%h Baddr=%0d,%0d Bdata=%h,%h",
+                $time,
+                a_mem_if.addr0, a_mem_if.addr1,
+                a_mem_if.rdata0, a_mem_if.rdata1,
+                b_mem_if.addr0, b_mem_if.addr1,
+                b_mem_if.rdata0, b_mem_if.rdata1);
+
+            debug_count++;
+        end
+    end
 endmodule
