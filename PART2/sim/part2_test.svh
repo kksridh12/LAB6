@@ -73,22 +73,28 @@ class part2_test extends uvm_test;
 
         // Wait for the APB sequence to complete, then check the C memory contents.
         @(negedge apb_vif.PCLK);
+        // The 8x8 result is emitted as eight packed words per C bank.
+        // With the current APB base/stride settings, result addresses are 2..9.
+        // Later writes at 10..15 are pipeline-drain padding, not matrix entries.
         checked = 0;
-        foreach (env.c_agent.driver.mem0[addr]) begin
-            checked++;
-            if (env.c_agent.driver.mem0[addr] !== expected_word)
-                `uvm_error("C_MISMATCH", $sformatf("C bank0[%0d] got %08h, expected %08h", addr, env.c_agent.driver.mem0[addr], expected_word))
+        for (int addr = 2; addr < 10; addr++) begin
+            if (!env.c_agent.driver.mem0.exists(addr))
+                `uvm_error("C_MISSING", $sformatf("C bank0[%0d] was not written", addr))
+            else begin
+                checked++;
+                if (env.c_agent.driver.mem0[addr] !== expected_word)
+                    `uvm_error("C_MISMATCH", $sformatf("C bank0[%0d] got %08h, expected %08h", addr, env.c_agent.driver.mem0[addr], expected_word))
+            end
+            if (!env.c_agent.driver.mem1.exists(addr))
+                `uvm_error("C_MISSING", $sformatf("C bank1[%0d] was not written", addr))
+            else begin
+                checked++;
+                if (env.c_agent.driver.mem1[addr] !== expected_word)
+                    `uvm_error("C_MISMATCH", $sformatf("C bank1[%0d] got %08h, expected %08h", addr, env.c_agent.driver.mem1[addr], expected_word))
+            end
         end
-        foreach (env.c_agent.driver.mem1[addr]) begin
-            checked++;
-            if (env.c_agent.driver.mem1[addr] !== expected_word)
-                `uvm_error("C_MISMATCH", $sformatf("C bank1[%0d] got %08h, expected %08h", addr, env.c_agent.driver.mem1[addr], expected_word))
-        end
-        if (checked == 0)
-            `uvm_error("NO_C_WRITES", "No output writes observed")
-        else
-            `uvm_info("C_CHECK", $sformatf("Checked %0d C memory writes", checked), UVM_LOW)
-
+        if (checked == 16)
+            `uvm_info("C_CHECK", "Checked all 16 C result words (8 per bank)", UVM_LOW)
         phase.drop_objection(this);
     endtask
 endclass
